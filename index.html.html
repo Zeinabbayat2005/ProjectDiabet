@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiabetesAI Pro — پلتفرم هوشمند تشخیص دیابت</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#05070f; --panel:rgba(12,18,38,.72); --line:rgba(80,180,255,.25);
+  --cyan:#22d3ee; --blue:#3b82f6; --purple:#a855f7; --green:#22c55e; --red:#ef4444;
+  --txt:#e6f1ff; --muted:#8aa0c0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--txt);
+  overflow-x:hidden;min-height:100vh;
+}
+#bg3d{position:fixed;inset:0;z-index:0}
+.glow{position:fixed;border-radius:50%;filter:blur(120px);opacity:.35;z-index:0;pointer-events:none}
+.g1{width:520px;height:520px;background:#0ea5e9;top:-140px;right:-120px}
+.g2{width:460px;height:460px;background:#a855f7;bottom:-160px;left:-120px}
+.g3{width:380px;height:380px;background:#22d3ee;top:40%;left:40%;opacity:.15}
+
+.wrap{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:28px 22px 80px}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:16px}
+.logo{
+  width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(135deg,#0ea5e9,#a855f7);box-shadow:0 0 34px rgba(56,189,248,.55);
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.brand h1{font-size:26px;font-weight:800;letter-spacing:.5px;
+  background:linear-gradient(90deg,#22d3ee,#a855f7,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{font-size:12.5px;color:var(--muted);letter-spacing:2px}
+.badge{
+  font-size:12px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(34,211,238,.08);color:var(--cyan);letter-spacing:1px;
+  display:flex;align-items:center;gap:8px;
+}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+/* CARD */
+.card{
+  background:var(--panel);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--line);border-radius:22px;padding:28px;
+  box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),var(--purple),transparent);
+  animation:slide 4s linear infinite;
+}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+.card h2{font-size:17px;font-weight:700;margin-bottom:22px;display:flex;align-items:center;gap:10px;color:#dbeafe}
+.card h2 .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;
+  background:linear-gradient(135deg,#0ea5e9,#a855f7);box-shadow:0 0 16px rgba(56,189,248,.5)}
+
+/* FORM */
+.field{margin-bottom:18px;position:relative}
+.field label{display:flex;justify-content:space-between;font-size:13px;color:#a9c3e0;margin-bottom:8px}
+.field label .val{color:var(--cyan);font-weight:700;font-variant-numeric:tabular-nums}
+.field .hint{font-size:10.5px;color:var(--muted);margin-top:5px}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:6px;border-radius:6px;outline:none;
+  background:linear-gradient(90deg,#22d3ee,#3b82f6);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;cursor:pointer;
+  background:radial-gradient(circle at 30% 30%,#fff,#22d3ee);
+  box-shadow:0 0 14px var(--cyan),0 0 0 4px rgba(34,211,238,.15);transition:.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:#22d3ee;cursor:pointer}
+
+/* BUTTON */
+.btn{
+  width:100%;padding:16px;border:none;border-radius:14px;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.5px;color:#021018;
+  background:linear-gradient(135deg,#22d3ee,#3b82f6 55%,#a855f7);
+  background-size:200% 200%;transition:.3s;position:relative;overflow:hidden;
+  box-shadow:0 10px 30px rgba(59,130,246,.4);
+}
+.btn:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 16px 40px rgba(168,85,247,.5)}
+.btn:active{transform:translateY(0)}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
+  transform:translateX(-100%);transition:.6s}
+.btn:hover::after{transform:translateX(100%)}
+
+/* RESULT */
+#result{display:none;margin-top:24px;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.result-box{border-radius:16px;padding:22px;text-align:center;position:relative;overflow:hidden}
+.result-box.safe{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.45)}
+.result-box.risk{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.45)}
+.result-box .big{font-size:44px;margin-bottom:6px}
+.result-box h3{font-size:20px;margin-bottom:6px}
+.result-box.safe h3{color:var(--green)}
+.result-box.risk h3{color:var(--red)}
+.result-box p{font-size:13px;color:var(--muted);line-height:1.9}
+.conf-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);margin:16px 0 6px;overflow:hidden}
+.conf-fill{height:100%;border-radius:8px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0}
+.conf-fill.safe{background:linear-gradient(90deg,#22c55e,#4ade80)}
+.conf-fill.risk{background:linear-gradient(90deg,#ef4444,#f97316)}
+.conf-label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* PATH */
+#path{display:none;margin-top:18px;font-size:12.5px}
+#path h4{font-size:13px;color:#a9c3e0;margin-bottom:10px}
+.path-step{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:6px;border-radius:10px;
+  background:rgba(34,211,238,.06);border-right:3px solid var(--cyan);animation:fadeUp .4s ease both}
+.path-step .cond{color:var(--cyan);font-family:monospace;font-size:12px}
+.path-step .arrow{color:var(--muted)}
+.path-step .res{color:#fff;font-weight:700}
+.path-step.final{border-right-color:var(--green);background:rgba(34,197,94,.1)}
+.path-step.final.bad{border-right-color:var(--red);background:rgba(239,68,68,.1)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat .n{font-size:22px;font-weight:800;background:linear-gradient(90deg,#22d3ee,#a855f7);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .l{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+footer{text-align:center;margin-top:50px;font-size:12px;color:var(--muted);line-height:2}
+footer b{color:var(--cyan)}
+.scan{position:fixed;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  z-index:3;opacity:.4;animation:scan 6s linear infinite;pointer-events:none}
+@keyframes scan{0%{top:0}100%{top:100%}}
+</style>
+</head>
+<body>
+
+<canvas id="bg3d"></canvas>
+<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+<div class="scan"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🩺</div>
+      <div>
+        <h1>DiabetesAI Pro</h1>
+        <p>NEURAL DIAGNOSTIC PLATFORM · v3.0</p>
+      </div>
+    </div>
+    <div class="badge"><span class="dot"></span> سیستم فعال · مدل درخت تصمیم</div>
+  </header>
+
+  <div class="grid">
+    <!-- INPUT -->
+    <section class="card">
+      <h2><span class="ico">⚙️</span> پارامترهای بالینی بیمار</h2>
+
+      <div class="field">
+        <label>قند خون (Glucose) <span class="val" id="v-glu">120</span> mg/dL</label>
+        <input type="range" id="glu" min="40" max="250" value="120" step="1">
+        <div class="hint">محدوده نرمال: ۷۰–۱۴۰</div>
+      </div>
+
+      <div class="field">
+        <label>سن (Age) <span class="val" id="v-age">35</span> سال</label>
+        <input type="range" id="age" min="10" max="90" value="35" step="1">
+      </div>
+
+      <div class="field">
+        <label>شاخص توده بدنی (BMI) <span class="val" id="v-bmi">25.0</span></label>
+        <input type="range" id="bmi" min="12" max="60" value="25" step="0.1">
+        <div class="hint">نرمال: ۱۸.۵–۲۴.۹</div>
+      </div>
+
+      <div class="field">
+        <label>عملکرد تبار ژنتیکی (DPF) <span class="val" id="v-dpf">0.45</span></label>
+        <input type="range" id="dpf" min="0.05" max="2.5" value="0.45" step="0.01">
+        <div class="hint">DiabetesPedigreeFunction — سابقه خانوادگی</div>
+      </div>
+
+      <button class="btn" onclick="diagnose()">🚀 اجرای تحلیل هوشمند</button>
+
+      <div id="result">
+        <div class="result-box" id="rbox">
+          <div class="big" id="r-icon">✅</div>
+          <h3 id="r-title"></h3>
+          <p id="r-desc"></p>
+          <div class="conf-bar"><div class="conf-fill" id="conf-fill"></div></div>
+          <div class="conf-label"><span>اطمینان مدل</span><span id="conf-txt">0%</span></div>
+        </div>
+      </div>
+
+      <div id="path">
+        <h4>🔍 مسیر تصمیم‌گیری درخت:</h4>
+        <div id="path-steps"></div>
+      </div>
+    </section>
+
+    <!-- INFO / 3D -->
+    <section class="card">
+      <h2><span class="ico">🧠</span> نمای سه‌بعدی مغز تشخیصی</h2>
+      <div id="brain3d" style="width:100%;height:300px;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.25);border:1px solid var(--line)"></div>
+
+      <div class="stats">
+        <div class="stat"><div class="n" id="s-glu">120</div><div class="l">Glucose</div></div>
+        <div class="stat"><div class="n" id="s-age">35</div><div class="l">Age</div></div>
+        <div class="stat"><div class="n" id="s-bmi">25.0</div><div class="l">BMI</div></div>
+        <div class="stat"><div class="n" id="s-dpf">0.45</div><div class="l">DPF</div></div>
+        <div class="stat"><div class="n" id="s-nodes">4</div><div class="l">گره‌های پیموده‌شده</div></div>
+        <div class="stat"><div class="n" id="s-status">—</div><div class="l">وضعیت</div></div>
+      </div>
+
+      <div style="margin-top:18px;font-size:12.5px;color:var(--muted);line-height:2;text-align:justify">
+        موتور تشخیصی بر پایه درخت تصمیم آموزش‌دیده عمل می‌کند. چهار شاخص بالینی به‌صورت
+        متوالی ارزیابی شده و مسیر بهینه تا برگ نهایی طی می‌شود. نتیجه با درصد اطمینان
+        و مسیر شفاف تصمیم‌گیری نمایش داده می‌شود.
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <b>DiabetesAI Pro</b> — سامانه پشتیبان تصمیم بالینی · این ابزار جایگزین تشخیص پزشک نیست<br>
+    موتور استنتاج: Decision Tree · طراحی سه‌بعدی: Three.js WebGL
+  </footer>
+</div>
+
+<script>
+/* ================= THREE.JS — BACKGROUND PARTICLES ================= */
+(function(){
+  const canvas=document.getElementById('bg3d');
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);
+  camera.position.z=40;
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+  // Stars / particles
+  const N=900, pos=new Float32Array(N*3), col=new Float32Array(N*3);
+  const c1=new THREE.Color(0x22d3ee), c2=new THREE.Color(0xa855f7);
+  for(let i=0;i<N;i++){
+    pos[i*3]=(Math.random()-.5)*120;
+    pos[i*3+1]=(Math.random()-.5)*80;
+    pos[i*3+2]=(Math.random()-.5)*80;
+    const c=Math.random()<.5?c1:c2;
+    col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const mat=new THREE.PointsMaterial({size:.55,vertexColors:true,transparent:true,opacity:.85,
+    blending:THREE.AdditiveBlending,depthWrite:false});
+  const pts=new THREE.Points(geo,mat);
+  scene.add(pts);
+
+  // DNA helix lines
+  const helixMat=new THREE.LineBasicMaterial({color:0x22d3ee,transparent:true,opacity:.18});
+  const helixMat2=new THREE.LineBasicMaterial({color:0xa855f7,transparent:true,opacity:.18});
+  function makeHelix(offset,mat){
+    const g=new THREE.BufferGeometry();
+    const p=[];
+    for(let t=0;t<Math.PI*8;t+=.12){
+      p.push(Math.sin(t+offset)*6, t*1.6-40, Math.cos(t+offset)*6);
+    }
+    g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+    return new THREE.Line(g,mat);
+  }
+  const h1=makeHelix(0,helixMat), h2=makeHelix(Math.PI,helixMat2);
+  scene.add(h1,h2);
+
+  let mx=0,my=0;
+  addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)});
+
+  function animate(){
+    requestAnimationFrame(animate);
+    pts.rotation.y+=.0006; pts.rotation.x+=.0002;
+    h1.rotation.y+=.003; h2.rotation.y+=.003;
+    camera.position.x+=(mx*8-camera.position.x)*.04;
+    camera.position.y+=(-my*8-camera.position.y)*.04;
+    camera.lookAt(0,0,0);
+    renderer.render(scene,camera);
+  }
+  animate();
+  addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+})();
+
+/* ================= THREE.JS — 3D BRAIN / NODES ================= */
+(function(){
+  const host=document.getElementById('brain3d');
+  const scene=new THREE.Scene();
+  const W=host.clientWidth,H=300;
+  const camera=new THREE.PerspectiveCamera(50,W/H,.1,1000);
+  camera.position.set(0,0,30);
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+  renderer.setSize(W,H); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  host.appendChild(renderer.domElement);
+
+  // wireframe icosahedron "brain"
+  const ico=new THREE.Mesh(
+    new THREE.IcosahedronGeometry(9,1),
+    new THREE.MeshBasicMaterial({color:0x22d3ee,wireframe:true,transparent:true,opacity:.28})
+  );
+  scene.add(ico);
+  const core=new THREE.Mesh(
+    new THREE.IcosahedronGeometry(4.5,0),
+    new THREE.MeshBasicMaterial({color:0xa855f7,transparent:true,opacity:.12})
+  );
+  scene.add(core);
+
+  // orbiting nodes
+  const nodes=[];
+  const colors=[0x22d3ee,0xa855f7,0x3b82f6,0x22c55e,0xef4444,0xf59e0b];
+  for(let i=0;i<14;i++){
+    const m=new THREE.Mesh(
+      new THREE.SphereGeometry(.42,12,12),
+      new THREE.MeshBasicMaterial({color:colors[i%colors.length]})
+    );
+    const r=11+Math.random()*4;
+    m.userData={r, th:Math.random()*Math.PI*2, ph:Math.random()*Math.PI, sp:.003+Math.random()*.006};
+    scene.add(m); nodes.push(m);
+  }
+  // connecting lines
+  const lineGeo=new THREE.BufferGeometry();
+  const lp=[]; for(let i=0;i<40;i++){lp.push((Math.random()-.5)*18,(Math.random()-.5)*18,(Math.random()-.5)*18)}
+  lineGeo.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));
+  const lines=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({color:0x3b82f6,transparent:true,opacity:.18}));
+  scene.add(lines);
+
+  let t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=.01;
+    ico.rotation.y+=.004; ico.rotation.x+=.002;
+    core.rotation.y-=.006;
+    nodes.forEach(n=>{
+      n.userData.th+=n.userData.sp;
+      const {r,th,ph}=n.userData;
+      n.position.set(r*Math.sin(ph)*Math.cos(th), r*Math.cos(ph), r*Math.sin(ph)*Math.sin(th));
+    });
+    lines.rotation.y+=.002;
+    renderer.render(scene,camera);
+  }
+  animate();
+})();
+
+/* ================= SLIDER SYNC ================= */
+const ids=['glu','age','bmi','dpf'];
+ids.forEach(id=>{
+  const el=document.getElementById(id), out=document.getElementById('v-'+id), stat=document.getElementById('s-'+id);
+  const fmt=id==='bmi'?v=>parseFloat(v).toFixed(1):id==='dpf'?v=>parseFloat(v).toFixed(2):v=>v;
+  function upd(){ out.textContent=fmt(el.value); stat.textContent=fmt(el.value); }
+  el.addEventListener('input',upd); upd();
+});
+
+/* ================= DECISION TREE ENGINE ================= */
+/* دقیقاً مطابق قوانین ارائه‌شده */
+function predict(glu,age,bmi,dpf){
+  const path=[];
+
+  if(glu<=154){
+    path.push({c:`Glucose ≤ 154`,ok:true});
+    if(age<=29){
+      path.push({c:`Age ≤ 29`,ok:true});
+      return {label:0,path,conf:0.86};
+    }
+    path.push({c:`Age > 29`,ok:true});
+    if(bmi<=26.700){
+      path.push({c:`BMI ≤ 26.700`,ok:true});
+      return {label:0,path,conf:0.82};
+    }
+    path.push({c:`BMI > 26.700`,ok:true});
+    if(glu<=101){
+      path.push({c:`Glucose ≤ 101`,ok:true});
+      if(dpf<=0.709){
+        path.push({c:`DPF ≤ 0.709`,ok:true});
+        return {label:0,path,conf:0.78};
+      }
+      path.push({c:`DPF > 0.709`,ok:true});
+      return {label:1,path,conf:0.84};
+    }
+    path.push({c:`Glucose > 101`,ok:true});
+    if(bmi<=43.300){
+      path.push({c:`BMI ≤ 43.300`,ok:true});
+      if(dpf<=0.464){
+        path.push({c:`DPF ≤ 0.464`,ok:true});
+        return {label:0,path,conf:0.76};
+      }
+      path.push({c:`DPF > 0.464`,ok:true});
+      return {label:1,path,conf:0.88};
+    }
+    path.push({c:`BMI > 43.300`,ok:true});
+    return {label:1,path,conf:0.93};
+  }
+
+  // Glucose > 154
+  path.push({c:`Glucose > 154`,ok:true});
+  if(dpf<=0.307){
+    path.push({c:`DPF ≤ 0.307`,ok:true});
+    if(dpf<=0.287){
+      path.push({c:`DPF ≤ 0.287`,ok:true});
+      return {label:1,path,conf:0.90};
+    }
+    path.push({c:`DPF > 0.287`,ok:true});
+    return {label:0,path,conf:0.72};
+  }
+  path.push({c:`DPF > 0.307`,ok:true});
+  return {label:1,path,conf:0.95};
+}
+
+/* ================= DIAGNOSE ================= */
+function diagnose(){
+  const glu=+document.getElementById('glu').value;
+  const age=+document.getElementById('age').value;
+  const bmi=+document.getElementById('bmi').value;
+  const dpf=+document.getElementById('dpf').value;
+
+  const res=predict(glu,age,bmi,dpf);
+
+  // Show result
+  const rbox=document.getElementById('rbox');
+  const icon=document.getElementById('r-icon');
+  const title=document.getElementById('r-title');
+  const desc=document.getElementById('r-desc');
+  const fill=document.getElementById('conf-fill');
+  const ctxt=document.getElementById('conf-txt');
+
+  rbox.className='result-box '+(res.label===1?'risk':'safe');
+  icon.textContent=res.label===1?'⚠️':'✅';
+  title.textContent=res.label===1?'ریسک بالای دیابت شناسایی شد':'خطر دیابت پایین است';
+  desc.textContent=res.label===1
+    ?'مدل درخت تصمیم نشان می‌دهد شاخص‌های بالینی شما با الگوی پرخطر همخوانی دارد. توصیه به بررسی پزشکی تخصصی.'
+    :'شاخص‌های بالینی شما در محدوده کم‌خطر طبقه‌بندی می‌شود. حفظ سبک زندگی سالم توصیه می‌شود.';
+
+  fill.className='conf-fill '+(res.label===1?'safe':'safe'); // base
+  fill.className='conf-fill '+(res.label===1?'risk':'safe');
+  fill.style.width='0%';
+  ctxt.textContent='0%';
+  setTimeout(()=>{
+    fill.style.width=(res.conf*100).toFixed(1)+'%';
+    ctxt.textContent=(res.conf*100).toFixed(1)+'%';
+  },80);
+
+  // Stats
+  document.getElementById('s-nodes').textContent=res.path.length;
+  const st=document.getElementById('s-status');
+  st.textContent=res.label===1?'ریسک':'سالم';
+  st.style.color=res.label===1?'#ef4444':'#22c55e';
+
+  // Path
+  const pathEl=document.getElementById('path');
+  const steps=document.getElementById('path-steps');
+  steps.innerHTML='';
+  res.path.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='path-step';
+    d.style.animationDelay=(i*0.07)+'s';
+    d.innerHTML=`<span class="cond">${p.c}</span><span class="arrow">→</span>`;
+    steps.appendChild(d);
+  });
+  const fin=document.createElement('div');
+  fin.className='path-step final'+(res.label===1?' bad':'');
+  fin.style.animationDelay=(res.path.length*0.07)+'s';
+  fin.innerHTML=`<span class="res">نتیجه: ${res.label===1?'دیابت (کلاس ۱)':'سالم (کلاس ۰)'}</span>`;
+  steps.appendChild(fin);
+
+  pathEl.style.display='block';
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+</script>
+</body>
+</html>
